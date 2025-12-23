@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>カオス・時計 物理演算サイト</title>
+    <style>
+        :root {
+            --bg-color: #f4f4f9;
+            --text-color: #333;
+            --card-bg: #ffffff;
+        }
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .ad-container {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        canvas {
+            display: block;
+            margin: 0 auto;
+            background: #222;
+            border-radius: 50%;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        }
+        h1, h2 {
+            border-bottom: 2px solid #eee;
+            padding-bottom: 0.5rem;
+        }
+        .policy-section {
+            margin-top: 3rem;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="ad-container">
+        <a href="https://px.a8.net/svt/ejp?a8mat=45FY5Z+44UE0I+25KS+6EU6P" rel="nofollow">
+        <img border="0" width="300" height="250" alt="" src="https://www29.a8.net/svt/bgt?aid=251006903250&wid=001&eno=01&mid=s00000010054001077000&mc=1"></a>
+        <img border="0" width="1" height="1" src="https://www12.a8.net/0.gif?a8mat=45FY5Z+44UE0I+25KS+6EU6P" alt="">
+    </div>
+
+    <h1>カオス・時計</h1>
+    <p>この時計の針は重力の影響を受け、物理演算によってぶら下がっています。実際の時間を示そうとしますが、慣性によって揺れ動きます。</p>
+
+    <canvas id="clockCanvas" width="400" height="400"></canvas>
+
+    <hr>
+
+    <div class="policy-section">
+        <h2>プライバシーポリシー</h2>
+        <p>当サイトは、ユーザーのプライバシー保護を重要視しています。</p>
+        
+        <h3>1. 広告の配信について</h3>
+        <p>当サイトでは、第三者配信の広告サービス「A8.net」を利用しています。広告配信事業者は、ユーザーの興味に応じた商品やサービスの広告を表示するため、クッキー（Cookie）を使用することがあります。</p>
+
+        <h3>2. アクセス解析について</h3>
+        <p>当サイトでは、サービスの向上を目的としてアクセス状況を分析することがありますが、個人を特定する情報の収集は行いません。</p>
+
+        <h3>3. 免責事項</h3>
+        <p>当サイトで提供される物理演算シミュレーションの結果、および広告先で提供されるサービスについて、一切の責任を負いかねます。あらかじめご了承ください。</p>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('clockCanvas');
+    const ctx = canvas.getContext('2d');
+    const width = canvas.width;
+    const height = canvas.height;
+    const cx = width / 2;
+    const cy = height / 2;
+
+    // 物理定数
+    const gravity = 0.5;
+    const friction = 0.98;
+
+    class PendulumHand {
+        constructor(length, color, width, targetFunc) {
+            this.length = length;
+            this.color = color;
+            this.width = width;
+            this.targetFunc = targetFunc; // 目標角度を取得する関数
+            this.angle = Math.PI; // 初期状態は真下
+            this.velocity = 0;
+        }
+
+        update() {
+            // 現在の時刻から目標角度を算出
+            const targetAngle = this.targetFunc() - Math.PI / 2;
+            
+            // 目標角度への復元力（バネのような動き）
+            const force = 0.02 * Math.sin(targetAngle - this.angle);
+            
+            // 重力の影響
+            const gravityForce = 0.01 * Math.sin(-this.angle);
+
+            this.velocity += force + gravityForce;
+            this.velocity *= friction;
+            this.angle += this.velocity;
+        }
+
+        draw() {
+            const x = cx + Math.cos(this.angle) * this.length;
+            const y = cy + Math.sin(this.angle) * this.length;
+
+            ctx.beginPath();
+            ctx.strokeStyle = this.color;
+            ctx.lineWidth = this.width;
+            ctx.lineCap = 'round';
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(x, y);
+            ctx.stroke();
+
+            // 支点の描画
+            ctx.beginPath();
+            ctx.fillStyle = '#fff';
+            ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    // 針の初期化
+    const hands = [
+        new PendulumHand(100, '#ff5555', 6, () => { // 時針
+            const now = new Date();
+            return ((now.getHours() % 12) + now.getMinutes() / 60) * (Math.PI * 2 / 12);
+        }),
+        new PendulumHand(140, '#55ff55', 4, () => { // 分針
+            const now = new Date();
+            return (now.getMinutes() + now.getSeconds() / 60) * (Math.PI * 2 / 60);
+        }),
+        new PendulumHand(170, '#5555ff', 2, () => { // 秒針
+            return new Date().getSeconds() * (Math.PI * 2 / 60);
+        })
+    ];
+
+    function animate() {
+        ctx.clearRect(0, 0, width, height);
+
+        // 文字盤の背景
+        ctx.beginPath();
+        ctx.strokeStyle = '#444';
+        ctx.lineWidth = 2;
+        ctx.arc(cx, cy, 185, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 各針の更新と描画
+        hands.forEach(hand => {
+            hand.update();
+            hand.draw();
+        });
+
+        requestAnimationFrame(animate);
+    }
+
+    animate();
+</script>
+
+</body>
+</html>
